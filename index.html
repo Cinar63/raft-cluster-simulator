@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive Raft Consensus Algorithm Visualization">
+  <title>Raft Cluster Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="title">🏛️ Raft Cluster Simulator</h1>
+        <div class="subtitle">Interactive visualization of the Raft consensus algorithm</div>
+      </div>
+      <div class="header-right">
+        <div class="leader-indicator" id="leader-indicator">NO LEADER - ELECTION IN PROGRESS</div>
+        <div class="cluster-meta">
+          <span>Term: <span id="term-display">0</span></span>
+          <span>Commit: <span id="commit-index-display">0</span></span>
+          <span>Applied: <span id="applied-display">0</span></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel panel-main">
+        <div class="panel-header">
+          <h2>Cluster Visualization</h2>
+          <div class="cluster-status" id="cluster-status"></div>
+        </div>
+        <div id="simulator-canvas" class="canvas-container"></div>
+      </section>
+
+      <aside class="panel panel-side">
+        <div class="control-group">
+          <h3>⚙️ Cluster Config</h3>
+          <div class="input-row">
+            <label>Voters: <input type="number" id="node-count" value="5" min="3" max="7"></label>
+            <label>Learners: <input type="number" id="learner-count" value="0" min="0" max="3"></label>
+          </div>
+          <div class="input-row">
+            <label>Latency (ms): <input type="number" id="latency-min" value="10" min="0" max="500"> - <input type="number" id="latency-max" value="100" min="0" max="1000"></label>
+          </div>
+          <div class="input-row">
+            <label>Packet Loss: <input type="number" id="packet-loss" value="0.05" min="0" max="0.5" step="0.01"></label>
+          </div>
+          <div class="input-row">
+            <label>Election Timeout (ms): <input type="number" id="election-min" value="1500" min="500" max="5000"> - <input type="number" id="election-max" value="3000" min="500" max="10000"></label>
+          </div>
+          <div class="input-row">
+            <label>Heartbeat (ms): <input type="number" id="heartbeat" value="500" min="100" max="2000"></label>
+          </div>
+          <button id="restart-btn" class="btn btn-primary">🔄 Restart Cluster</button>
+        </div>
+
+        <div class="control-group">
+          <h3>📝 Propose Command</h3>
+          <input type="text" id="propose-input" placeholder='{"type": "set", "key": "x", "value": 42}' />
+          <button id="propose-btn" class="btn btn-primary">Propose Command</button>
+          <div class="quick-commands">
+            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "set", "key": "counter", "value": 1}'>Set counter=1</button>
+            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "inc", "key": "counter"}'>Inc counter</button>
+            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "get", "key": "counter"}'>Get counter</button>
+            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "del", "key": "counter"}'>Del counter</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>🌐 Network Partition</h3>
+          <input type="text" id="partition-input" placeholder="node-1,node-2,node-3" />
+          <div class="input-row">
+            <button id="partition-btn" class="btn btn-warning">⚡ Partition</button>
+            <button id="heal-btn" class="btn btn-success">💚 Heal All</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>📋 Log Entries</h3>
+          <div id="log-entries" class="log-container"></div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="panel panel-bottom">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="metrics">📊 Metrics</button>
+        <button class="tab-btn" data-tab="messages">📨 Messages</button>
+      </div>
+      <div class="tab-content">
+        <div id="metrics-panel" class="tab-pane active"></div>
+        <div id="message-log" class="tab-pane"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
