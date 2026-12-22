@@ -3,98 +3,355 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive Raft Consensus Algorithm Visualization">
-  <title>Raft Cluster Simulator</title>
+  <meta name="description" content="Interactive Raft Consensus Algorithm Visualization - Learn distributed systems through real-time simulation">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta property="og:title" content="Raft Cluster Simulator">
+  <meta property="og:description" content="Interactive visualization of the Raft consensus algorithm with real-time cluster simulation">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Cinar63/raft-cluster-simulator/main/assets/og-image.png">
+  <title>Raft Cluster Simulator | Distributed Systems Visualization</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
 </head>
 <body>
   <div id="app">
-    <header class="header">
-      <div class="header-left">
-        <h1 class="title">🏛️ Raft Cluster Simulator</h1>
-        <div class="subtitle">Interactive visualization of the Raft consensus algorithm</div>
-      </div>
-      <div class="header-right">
-        <div class="leader-indicator" id="leader-indicator">NO LEADER - ELECTION IN PROGRESS</div>
-        <div class="cluster-meta">
-          <span>Term: <span id="term-display">0</span></span>
-          <span>Commit: <span id="commit-index-display">0</span></span>
-          <span>Applied: <span id="applied-display">0</span></span>
+    <!-- Navigation Bar -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+      <div class="nav-container">
+        <a href="#" class="nav-brand" aria-label="Raft Cluster Simulator Home">
+          <span class="nav-icon">🏛️</span>
+          <span class="nav-title">Raft Cluster Simulator</span>
+        </a>
+        <div class="nav-links">
+          <a href="#simulator" class="nav-link">Simulator</a>
+          <a href="#about" class="nav-link">About Raft</a>
+          <a href="https://github.com/Cinar63/raft-cluster-simulator" target="_blank" class="nav-link nav-github" aria-label="View on GitHub">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </a>
         </div>
+        <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span class="hamburger"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="hero-badge">🚀 Interactive Distributed Systems Learning</div>
+        <h1 class="hero-title">Raft Consensus <span class="highlight">Visualized</span></h1>
+        <p class="hero-subtitle">Watch leader election, log replication, and cluster membership changes in real-time. Built for engineers who learn by seeing.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-value">~600</span>
+            <span class="stat-label">Lines of Core Raft</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">5</span>
+            <span class="stat-label">Node Cluster</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">100%</span>
+            <span class="stat-label">TypeScript</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a href="#simulator" class="btn btn-primary btn-lg">Launch Simulator</a>
+          <a href="https://github.com/Cinar63/raft-cluster-simulator" target="_blank" class="btn btn-secondary btn-lg">View Source</a>
+        </div>
+      </div>
+      <div class="hero-scroll" aria-label="Scroll to simulator">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M19 12l-7 7-7-7"/>
+        </svg>
       </div>
     </header>
 
-    <main class="main-grid">
-      <section class="panel panel-main">
-        <div class="panel-header">
-          <h2>Cluster Visualization</h2>
-          <div class="cluster-status" id="cluster-status"></div>
+    <!-- Main Simulator Section -->
+    <main id="simulator" class="main-content">
+      <div class="simulator-header">
+        <div class="simulator-title-area">
+          <h2>🏛️ Cluster Simulator</h2>
+          <p class="simulator-desc">Real-time Raft consensus algorithm simulation with network partition, latency, and packet loss modeling</p>
         </div>
-        <div id="simulator-canvas" class="canvas-container"></div>
+        <div class="global-status" id="global-status">
+          <div class="status-item">
+            <span class="status-dot" id="global-leader-dot"></span>
+            <span class="status-label" id="global-leader-text">NO LEADER</span>
+          </div>
+          <div class="status-item">
+            <span class="status-dot" id="global-term-dot"></span>
+            <span class="status-label">Term: <strong id="global-term">0</strong></span>
+          </div>
+          <div class="status-item">
+            <span class="status-dot" id="global-commit-dot"></span>
+            <span class="status-label">Commit: <strong id="global-commit">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <!-- Visualization Panel -->
+        <section class="panel panel-visualization" aria-labelledby="viz-title">
+          <div class="panel-header">
+            <h3 id="viz-title">📡 Cluster Topology</h3>
+            <div class="panel-controls">
+              <button class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom In">🔍+</button>
+              <button class="icon-btn" id="zoom-out" aria-label="Zoom out" title="Zoom Out">🔍-</button>
+              <button class="icon-btn" id="reset-view" aria-label="Reset view" title="Reset View">⎔</button>
+              <button class="icon-btn" id="toggle-physics" aria-label="Toggle physics" title="Pause/Resume Physics">⏸️</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <div id="simulator-canvas" class="canvas-container" role="img" aria-label="Raft cluster visualization showing nodes and message flow"></div>
+            <div class="canvas-overlay" id="canvas-overlay">
+              <div class="legend">
+                <h4>Legend</h4>
+                <div class="legend-items">
+                  <div class="legend-item"><span class="legend-color leader"></span>Leader</div>
+                  <div class="legend-item"><span class="legend-color follower"></span>Follower</div>
+                  <div class="legend-item"><span class="legend-color candidate"></span>Candidate</div>
+                  <div class="legend-item"><span class="legend-color learner"></span>Learner</div>
+                  <div class="legend-item"><span class="legend-color partitioned"></span>Partitioned</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cluster-status-bar" id="cluster-status-bar"></div>
+        </section>
+
+        <!-- Control Panel -->
+        <aside class="panel panel-controls" aria-labelledby="controls-title">
+          <div class="control-section">
+            <h3 id="controls-title">⚙️ Cluster Configuration</h3>
+            <div class="config-grid">
+              <div class="config-item">
+                <label for="node-count">Voting Nodes</label>
+                <input type="range" id="node-count" min="3" max="7" value="5" class="slider">
+                <span class="slider-value" id="node-count-value">5</span>
+              </div>
+              <div class="config-item">
+                <label for="learner-count">Learner Nodes</label>
+                <input type="range" id="learner-count" min="0" max="3" value="0" class="slider">
+                <span class="slider-value" id="learner-count-value">0</span>
+              </div>
+              <div class="config-item">
+                <label for="latency-min">Min Latency (ms)</label>
+                <input type="range" id="latency-min" min="0" max="500" value="10" class="slider">
+                <span class="slider-value" id="latency-min-value">10</span>
+              </div>
+              <div class="config-item">
+                <label for="latency-max">Max Latency (ms)</label>
+                <input type="range" id="latency-max" min="0" max="1000" value="100" class="slider">
+                <span class="slider-value" id="latency-max-value">100</span>
+              </div>
+              <div class="config-item">
+                <label for="packet-loss">Packet Loss (%)</label>
+                <input type="range" id="packet-loss" min="0" max="50" value="5" class="slider">
+                <span class="slider-value" id="packet-loss-value">5%</span>
+              </div>
+              <div class="config-item">
+                <label for="election-min">Election Timeout Min (ms)</label>
+                <input type="range" id="election-min" min="500" max="5000" value="1500" step="100" class="slider">
+                <span class="slider-value" id="election-min-value">1500</span>
+              </div>
+              <div class="config-item">
+                <label for="election-max">Election Timeout Max (ms)</label>
+                <input type="range" id="election-max" min="500" max="10000" value="3000" step="100" class="slider">
+                <span class="slider-value" id="election-max-value">3000</span>
+              </div>
+              <div class="config-item">
+                <label for="heartbeat">Heartbeat Interval (ms)</label>
+                <input type="range" id="heartbeat" min="100" max="2000" value="500" step="50" class="slider">
+                <span class="slider-value" id="heartbeat-value">500</span>
+              </div>
+            </div>
+            <button id="restart-btn" class="btn btn-primary btn-block">🔄 Restart Cluster</button>
+          </div>
+
+          <div class="control-section">
+            <h3>📝 Propose Command</h3>
+            <div class="propose-area">
+              <textarea id="propose-input" placeholder='{"type": "set", "key": "x", "value": 42}' rows="3" aria-label="JSON command to propose"></textarea>
+              <button id="propose-btn" class="btn btn-primary btn-block">📤 Propose to Cluster</button>
+            </div>
+            <div class="quick-commands" role="group" aria-label="Quick command templates">
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "set", "key": "counter", "value": 1}'>Set counter=1</button>
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "inc", "key": "counter"}'>Inc counter</button>
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "get", "key": "counter"}'>Get counter</button>
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "del", "key": "counter"}'>Del counter</button>
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "cas", "key": "counter", "expected": 1, "value": 2}'>CAS 1→2</button>
+              <button class="btn btn-ghost quick-cmd" data-cmd='{"type": "snapshot"}'>Trigger Snapshot</button>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <h3>🌐 Network Partition</h3>
+            <div class="partition-area">
+              <input type="text" id="partition-input" placeholder="node-1,node-2,node-3" aria-label="Comma-separated node IDs to partition">
+              <div class="partition-buttons">
+                <button id="partition-btn" class="btn btn-warning">⚡ Create Partition</button>
+                <button id="heal-btn" class="btn btn-success">💚 Heal All</button>
+              </div>
+              <p class="partition-hint">Split the cluster to simulate network failures. Nodes in partition can't communicate with others.</p>
+            </div>
+            <div id="active-partitions" class="active-partitions"></div>
+          </div>
+
+          <div class="control-section">
+            <h3>📋 Live Log Entries</h3>
+            <div class="log-toolbar">
+              <select id="log-filter" aria-label="Filter log entries">
+                <option value="all">All Entries</option>
+                <option value="committed">Committed Only</option>
+                <option value="pending">Pending Only</option>
+                <option value="snapshots">Snapshots</option>
+              </select>
+              <button id="clear-log" class="btn btn-ghost btn-sm">Clear Display</button>
+            </div>
+            <div id="log-entries" class="log-container" role="log" aria-live="polite" aria-label="Raft log entries"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Panels: Metrics & Messages -->
+      <section class="panel panel-tabs" aria-labelledby="tabs-title">
+        <div class="tabs-header">
+          <h3 id="tabs-title">📊 Cluster Analytics</h3>
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="metrics" id="tab-metrics">📈 Metrics</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="messages" id="tab-messages">📨 Message Log</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="state" id="tab-state">🔄 State Machine</button>
+          </div>
+        </div>
+        <div class="tab-content">
+          <div id="metrics-panel" class="tab-pane active" role="tabpanel" aria-labelledby="tab-metrics"></div>
+          <div id="message-log" class="tab-pane" role="tabpanel" aria-labelledby="tab-messages"></div>
+          <div id="state-panel" class="tab-pane" role="tabpanel" aria-labelledby="tab-state"></div>
+        </div>
       </section>
-
-      <aside class="panel panel-side">
-        <div class="control-group">
-          <h3>⚙️ Cluster Config</h3>
-          <div class="input-row">
-            <label>Voters: <input type="number" id="node-count" value="5" min="3" max="7"></label>
-            <label>Learners: <input type="number" id="learner-count" value="0" min="0" max="3"></label>
-          </div>
-          <div class="input-row">
-            <label>Latency (ms): <input type="number" id="latency-min" value="10" min="0" max="500"> - <input type="number" id="latency-max" value="100" min="0" max="1000"></label>
-          </div>
-          <div class="input-row">
-            <label>Packet Loss: <input type="number" id="packet-loss" value="0.05" min="0" max="0.5" step="0.01"></label>
-          </div>
-          <div class="input-row">
-            <label>Election Timeout (ms): <input type="number" id="election-min" value="1500" min="500" max="5000"> - <input type="number" id="election-max" value="3000" min="500" max="10000"></label>
-          </div>
-          <div class="input-row">
-            <label>Heartbeat (ms): <input type="number" id="heartbeat" value="500" min="100" max="2000"></label>
-          </div>
-          <button id="restart-btn" class="btn btn-primary">🔄 Restart Cluster</button>
-        </div>
-
-        <div class="control-group">
-          <h3>📝 Propose Command</h3>
-          <input type="text" id="propose-input" placeholder='{"type": "set", "key": "x", "value": 42}' />
-          <button id="propose-btn" class="btn btn-primary">Propose Command</button>
-          <div class="quick-commands">
-            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "set", "key": "counter", "value": 1}'>Set counter=1</button>
-            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "inc", "key": "counter"}'>Inc counter</button>
-            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "get", "key": "counter"}'>Get counter</button>
-            <button class="btn btn-secondary quick-cmd" data-cmd='{"type": "del", "key": "counter"}'>Del counter</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <h3>🌐 Network Partition</h3>
-          <input type="text" id="partition-input" placeholder="node-1,node-2,node-3" />
-          <div class="input-row">
-            <button id="partition-btn" class="btn btn-warning">⚡ Partition</button>
-            <button id="heal-btn" class="btn btn-success">💚 Heal All</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <h3>📋 Log Entries</h3>
-          <div id="log-entries" class="log-container"></div>
-        </div>
-      </aside>
     </main>
 
-    <section class="panel panel-bottom">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="metrics">📊 Metrics</button>
-        <button class="tab-btn" data-tab="messages">📨 Messages</button>
-      </div>
-      <div class="tab-content">
-        <div id="metrics-panel" class="tab-pane active"></div>
-        <div id="message-log" class="tab-pane"></div>
+    <!-- About/Educational Section -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <header class="section-header">
+          <h2>About the Raft Consensus Algorithm</h2>
+          <p>Raft is a consensus algorithm designed to be understandable. It's equivalent to Paxos in fault-tolerance and performance, but its structure is decomposed into relatively independent subproblems.</p>
+        </header>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">🗳️</div>
+            <h3>Leader Election</h3>
+            <p>Randomized election timeouts prevent split votes. Nodes transition between Follower → Candidate → Leader states with term-based voting.</p>
+            <ul class="feature-details">
+              <li>Heartbeat mechanism for leader authority</li>
+              <li>Term numbers prevent stale leaders</li>
+              <li>Vote granting with log completeness check</li>
+            </ul>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Log Replication</h3>
+            <p>Leader accepts client commands, replicates to followers, commits once majority acknowledges. Ensures state machine consistency.</p>
+            <ul class="feature-details">
+              <li>AppendEntries RPC for replication</li>
+              <li>Majority commit rule (quorum)</li>
+              <li>Log matching & consistency checks</li>
+            </ul>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📸</div>
+            <h3>Snapshotting</h3>
+            <p>Log compaction via snapshots prevents unbounded growth. InstallSnapshot RPC transfers state to lagging followers.</p>
+            <ul class="feature-details">
+              <li>Periodic snapshot creation</li>
+              <li>Last included index/term tracking</li>
+              <li>State machine apply on install</li>
+            </ul>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>Membership Changes</h3>
+            <p>Joint consensus enables safe cluster membership changes. Old and new configurations overlap during transition.</p>
+            <ul class="feature-details">
+              <li>Joint consensus (Cold ∪ Cnew)</li>
+              <li>Majority from both configs required</li>
+              <li>Learner nodes for safe addition</li>
+            </ul>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <h3>Network Simulation</h3>
+            <p>Realistic network conditions: variable latency, packet loss, and partitions. Test algorithm robustness under adverse conditions.</p>
+            <ul class="feature-details">
+              <li>Configurable latency ranges</li>
+              <li>Packet loss probability</li>
+              <li>Arbitrary network partitions</li>
+            </ul>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Real-time Metrics</h3>
+            <p>Comprehensive observability: election counts, message rates, commit latency, state machine applied index per node.</p>
+            <ul class="feature-details">
+              <li>Per-node metrics dashboard</li>
+              <li>Message flow visualization</li>
+              <li>State transition history</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
+
+    <!-- Tech Stack Section -->
+    <section class="tech-section">
+      <div class="container">
+        <h2>Built With</h2>
+        <div class="tech-grid">
+          <div class="tech-item"><span class="tech-logo">TS</span><span>TypeScript</span></div>
+          <div class="tech-item"><span class="tech-logo">D3</span><span>D3.js v7</span></div>
+          <div class="tech-item"><span class="tech-logo">⚡</span><span>Vite</span></div>
+          <div class="tech-item"><span class="tech-logo">✅</span><span>Vitest</span></div>
+          <div class="tech-item"><span class="tech-logo">📦</span><span>ES Modules</span></div>
+          <div class="tech-item"><span class="tech-logo">🎨</span><span>CSS Variables</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <span class="footer-icon">🏛️</span>
+            <span>Raft Cluster Simulator</span>
+            <p>Interactive distributed systems education</p>
+          </div>
+          <div class="footer-links">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="https://raft.github.io/" target="_blank">Raft Paper</a></li>
+              <li><a href="https://github.com/Cinar63/raft-cluster-simulator" target="_blank">Source Code</a></li>
+              <li><a href="https://github.com/Cinar63/raft-cluster-simulator/issues" target="_blank">Issues</a></li>
+            </ul>
+          </div>
+          <div class="footer-links">
+            <h4>Connect</h4>
+            <ul>
+              <li><a href="https://github.com/Cinar63" target="_blank">GitHub Profile</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>MIT Licensed • Built for learning distributed systems</p>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <script type="module" src="/src/main.ts"></script>

@@ -148,15 +148,16 @@ export class SimulatorUI {
     this.svg.append('g').attr('class', 'messages');
     this.svg.append('g').attr('class', 'partitions');
 
-    // Force simulation
+    // Force simulation - tuned for stability
     this.simulation = d3.forceSimulation<NodeVisualState>()
       .force('link', d3.forceLink<NodeVisualState, d3.SimulationLinkDatum<NodeVisualState>>()
         .id((d: NodeVisualState) => d.nodeId)
-        .distance(150)
-        .strength(0.5))
-      .force('charge', d3.forceManyBody().strength(-300))
-      .force('center', d3.forceCenter(this.width / 2, this.height / 2))
-      .force('collision', d3.forceCollide().radius(this.nodeRadius + 10))
+        .distance(180)
+        .strength(0.7))
+      .force('charge', d3.forceManyBody().strength(-150))
+      .force('center', d3.forceCenter(this.width / 2, this.height / 2).strength(0.1))
+      .force('collision', d3.forceCollide().radius(this.nodeRadius + 15).strength(0.8))
+      .velocityDecay(0.6)
       .on('tick', () => this.tick());
   }
 
